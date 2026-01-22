@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8" />
+<title>CharonLens – Prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+:root{
+  --bg-primary:#070B14;
+  --bg-secondary:#0B1224;
+  --bg-card:#0F1A33;
+  --border:#142042;
+  --blue:#2D6BFF;
+  --cyan:#35D3FF;
+  --green:#22C55E;
+  --danger:#EF4444;
+  --text:#E6ECFF;
+  --muted:#9AA8D6;
+  --muted2:#6B7AB3;
+}
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;}
+body{margin:0;background:var(--bg-primary);color:var(--text);}
+header{
+  position:sticky;top:0;z-index:20;
+  background:var(--bg-secondary);
+  border-bottom:1px solid var(--border);
+  padding:12px 24px;
+}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand .logo{
+  width:28px;height:28px;border-radius:10px;
+  background: radial-gradient(circle at 30% 30%, var(--cyan), var(--blue));
+  box-shadow: 0 0 20px rgba(53,211,255,.18);
+}
+.brand .name{font-size:18px;font-weight:800;}
+.brand .name span{color:var(--blue);}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.chip{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  color:var(--muted);
+  padding:8px 10px;border-radius:999px;
+  font-size:13px;cursor:pointer;
+}
+.chip:hover{border-color:var(--blue);color:var(--text);}
+.searchRow{margin-top:12px;}
+.searchWrap{position:relative;}
+.searchWrap input{
+  width:100%;
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:12px 12px 12px 40px;
+  border-radius:12px;
+  outline:none;
+}
+.searchWrap input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(45,107,255,.12);}
+.searchIcon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted2);}
+
+.container{
+  padding:24px;
+  display:grid;
+  grid-template-columns: 3fr 1fr;
+  gap:24px;
+  padding-bottom:92px;
+}
+.card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px;
+  transition:.18s;
+}
+.card:hover{border-color:var(--blue);}
+.cardTitle{font-size:14px;color:var(--muted);margin:0 0 8px 0;}
+.metric{font-size:22px;font-weight:800;margin:0;}
+.sub{color:var(--muted);font-size:13px;margin:6px 0 0 0;line-height:1.35;}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.h1{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.h1 h2{margin:0;font-size:22px;font-weight:900;}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(45,107,255,.12);
+  border:1px solid rgba(45,107,255,.35);
+  color:var(--text);
+  padding:6px 10px;border-radius:999px;font-size:12px;
+}
+.pct{font-weight:800;margin-left:10px;}
+.pct.up{color:var(--green);}
+.pct.down{color:var(--danger);}
+
+.action{
+  background:var(--blue);border:none;color:white;
+  padding:12px 14px;border-radius:12px;font-weight:800;
+  cursor:pointer;
+}
+.action.secondary{
+  background:transparent;border:1px solid var(--border);color:var(--text);
+}
+.action.secondary:hover{border-color:var(--blue);}
+.cards{
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap:16px;
+  margin-top:16px;
+}
+.chartCard{margin-top:16px;}
+.chartHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+.seg{display:flex;gap:8px;flex-wrap:wrap;}
+.seg button{
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted);padding:8px 10px;border-radius:10px;
+  cursor:pointer;font-size:12px;
+}
+.seg button.active{
+  border-color:var(--blue);color:var(--text);
+  box-shadow:0 0 0 4px rgba(45,107,255,.10);
+}
+.chart{
+  height:240px;border-radius:14px;border:1px solid var(--border);
+  background:linear-gradient(180deg,#0F1A33,#070B14);
+  display:flex;align-items:center;justify-content:center;color:var(--muted);
+}
+.insights{
+  margin-top:16px;
+  display:grid;
+  grid-template-columns: repeat(4,1fr);
+  gap:12px;
+}
+.insight{
+  padding:14px;border-radius:14px;border:1px solid var(--border);
+  background:rgba(15,26,51,.75);
+  cursor:pointer;
+}
+.insight:hover{border-color:var(--blue);}
+.insight strong{display:block;font-size:13px;margin-bottom:6px;}
+.insight .val{color:var(--text);font-weight:900;}
+.insight .note{color:var(--muted);font-size:12px;margin-top:6px;}
+
+.tabsWrap{
+  margin-top:16px;border-bottom:1px solid var(--border);
+  overflow:auto;-webkit-overflow-scrolling:touch;
+}
+.tabs{display:flex;gap:16px;min-width:max-content;padding-bottom:10px;}
+.tabs button{
+  background:none;border:none;cursor:pointer;color:var(--muted);
+  font-size:13px;padding:8px 2px;border-bottom:2px solid transparent;
+}
+.tabs button.active{color:var(--blue);border-bottom-color:var(--blue);}
+.tabPanel{margin-top:14px;display:grid;gap:12px;}
+
+.sidebar .card{margin-bottom:16px;}
+.links{
+  display:grid;grid-template-columns: 1fr 1fr;gap:10px;margin-top:10px;
+}
+.linkBtn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 12px;border-radius:12px;
+  background:rgba(45,107,255,.10);
+  border:1px solid rgba(45,107,255,.25);
+  color:var(--text);font-size:13px;cursor:pointer;
+}
+.linkBtn:hover{border-color:var(--blue);}
+
+.mobileNav{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;height:72px;
+  background:rgba(11,18,36,.88);backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);
+  display:none;
+}
+.mobileNav .inner{height:100%;display:flex;justify-content:space-around;align-items:center;padding:10px 14px;}
+.mNavBtn{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:11px;cursor:pointer;user-select:none;}
+.mNavBtn.active{color:var(--blue);}
+.mNavIcon{width:28px;height:28px;border-radius:10px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;}
+
+.toast{
+  position:fixed; left:50%; transform:translateX(-50%);
+  bottom:92px; z-index:50;
+  background:rgba(15,26,51,.92);
+  border:1px solid var(--border);
+  padding:10px 14px;
+  border-radius:999px;
+  color:var(--text);
+  font-size:13px;
+  display:none;
+  max-width:calc(100% - 28px);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+@media (max-width: 1100px){ .container{grid-template-columns:1fr;} }
+@media (max-width: 720px){
+  header{padding:12px 14px;}
+  .container{padding:14px;gap:14px;}
+  .actions{display:none;}
+  .cards{grid-template-columns:repeat(2,1fr);}
+  .insights{grid-template-columns:repeat(2,1fr);}
+  .chart{height:210px;}
+  .mobileNav{display:block;}
+}
+@media (max-width: 420px){
+  .cards{grid-template-columns:1fr;}
+  .insights{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div class="name">Charon<span>Lens</span></div>
+    </div>
+    <div class="actions">
+      <div class="chip" id="netChip">🛡️ Ethereum</div>
+      <div class="chip" id="watchChip">⭐ Watchlist</div>
+      <div class="chip" id="explChip">🧭 Explorer</div>
+      <div class="chip" id="setChip">⚙ Settings</div>
+    </div>
+  </div>
+
+  <div class="searchRow">
+    <div class="searchWrap">
+      <div class="searchIcon">🔎</div>
+      <input id="search" placeholder="Zadaj token (ETH, BTC, SOL…)" />
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <main>
+    <div class="h1">
+      <div>
+        <h2 id="tokenName">Ethereum (ETH)</h2>
+        <div class="sub">
+          Cena: <span id="price" style="font-weight:900;color:var(--text)">$2,940</span>
+          <span id="pct" class="pct up">+2.3%</span>
+          <span class="badge" id="contract">Contract: 0xC02…4f82</span>
+        </div>
+      </div>
+      <div class="row">
+        <button class="action" id="addWatch">+ Watchlist</button>
+        <button class="action secondary" id="setAlert">🔔 Alert</button>
+      </div>
+    </div>
+
+    <section class="cards">
+      <div class="card">
+        <p class="cardTitle">Market Cap</p>
+        <p class="metric" id="mc">$352B</p>
+        <p class="sub">FDV <b id="fdv">$410B</b> • Supply <b id="supply">120.5M</b></p>
+      </div>
+      <div class="card">
+        <p class="cardTitle">24h Volume</p>
+        <p class="metric" id="vol">$18.6B</p>
+        <p class="sub">CEX/DEX <b id="split">65% / 35%</b> • Vol/MC <b id="vmc">0.09</b></p>
+      </div>
+      <div class="card">
+        <p class="cardTitle">Holders</p>
+        <p class="metric" id="holders">1.43M</p>
+        <p class="sub">7d <b id="h7d" style="color:var(--green)">+1.8%</b> • Top10 <b id="top10">22%</b></p>
+      </div>
+    </section>
+
+    <section class="card chartCard">
+      <div class="chartHead">
+        <div class="seg" id="tfSeg">
+          <button class="active" data-tf="1H">1H</button>
+          <button data-tf="24H">24H</button>
+          <button data-tf="7D">7D</button>
+          <button data-tf="30D">30D</button>
+          <button data-tf="1Y">1Y</button>
+          <button data-tf="ALL">ALL</button>
+        </div>
+        <div class="seg" id="modeSeg">
+          <button class="active" data-mode="price">Price</button>
+          <button data-mode="mc">Market Cap</button>
+          <button data-mode="vol">Volume</button>
+        </div>
+      </div>
+      <div class="chart" id="chart">📈 Price chart – 1H (mock)</div>
+      <p class="sub" style="margin-top:12px;">Klikaj: timeframe + režim grafu.</p>
+    </section>
+
+    <section class="insights">
+      <div class="insight" data-ins="whale">
+        <strong>🐋 Whale Aktivita</strong>
+        <div class="val" id="whale">Top 50 +3.2%</div>
+        <div class="note">Akumulácia za 7 dní</div>
+      </div>
+      <div class="insight" data-ins="flows">
+        <strong>💸 Burzové Toky</strong>
+        <div class="val" id="flows">+ $24M</div>
+        <div class="note">Čistý prílev na burzy</div>
+      </div>
+      <div class="insight" data-ins="hype">
+        <strong>🔥 Sociálny Hype</strong>
+        <div class="val" id="hype">+42%</div>
+        <div class="note">Zmienenky X/Reddit</div>
+      </div>
+      <div class="insight" data-ins="dev">
+        <strong>🛠️ Vývoj Dev</strong>
+        <div class="val" id="dev">Stabilný</div>
+        <div class="note">GitHub aktivita</div>
+      </div>
+    </section>
+
+    <div class="tabsWrap">
+      <div class="tabs" id="tabs">
+        <button class="active" data-tab="tx">Transakcie</button>
+        <button data-tab="news">Novinky</button>
+        <button data-tab="social">Sociálne</button>
+        <button data-tab="analytics">Analytika</button>
+        <button data-tab="compare">Porovnať</button>
+      </div>
+    </div>
+
+    <section class="tabPanel" id="panel"></section>
+  </main>
+
+  <aside class="sidebar">
+    <div class="card">
+      <div class="row">
+        <h3 style="margin:0;font-size:16px;">O projekte</h3>
+        <span class="badge" id="category">L1</span>
+      </div>
+      <p class="sub" id="about">Ethereum je smart-contract platforma pre DeFi a Web3.</p>
+
+      <div class="links">
+        <div class="linkBtn" data-link="web">🌐 Web</div>
+        <div class="linkBtn" data-link="whitepaper">📄 Whitepaper</div>
+        <div class="linkBtn" data-link="explorer">🧭 Explorer</div>
+        <div class="linkBtn" data-link="x">🐦 X</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px 0;font-size:16px;">Tokenomika</h3>
+      <p class="sub">Total supply: <b id="ts">120.5M</b></p>
+      <p class="sub">Circulating: <b id="cs">120.5M</b></p>
+      <p class="sub">Locked: <b id="locked">8.3%</b></p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px 0;font-size:16px;">Audit / Riziká</h3>
+      <p class="sub">Audit: <b id="audit">Áno</b></p>
+      <p class="sub">Admin keys: <b id="admink">Nie</b></p>
+      <p class="sub">Risk flags: <b id="risk">Low–Medium</b></p>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast">Toast</div>
+
+<nav class="mobileNav">
+  <div class="inner">
+    <div class="mNavBtn active" data-go="home"><div class="mNavIcon">🏠</div>Home</div>
+    <div class="mNavBtn" data-go="watch"><div class="mNavIcon">⭐</div>Watch</div>
+    <div class="mNavBtn" data-go="expl"><div class="mNavIcon">🧭</div>Explore</div>
+    <div class="mNavBtn" data-go="set"><div class="mNavIcon">⚙</div>Settings</div>
+  </div>
+</nav>
+
+<script>
+const TOKENS = {
+  ETH: {
+    name:"Ethereum (ETH)", price:"$2,940", pct:"+2.3%", up:true,
+    contract:"0xC02…4f82", category:"L1",
+    mc:"$352B", fdv:"$410B", supply:"120.5M",
+    vol:"$18.6B", split:"65% / 35%", vmc:"0.09",
+    holders:"1.43M", h7d:"+1.8%", top10:"22%",
+    about:"Ethereum je smart-contract platforma pre DeFi a Web3.",
+    whale:"Top 50 +3.2%", flows:"+ $24M", hype:"+42%", dev:"Stabilný",
+    tokenomics:{ts:"120.5M", cs:"120.5M", locked:"8.3%"},
+    audit:{audit:"Áno", admink:"Nie", risk:"Low–Medium"}
+  },
+  BTC: {
+    name:"Bitcoin (BTC)", price:"$43,120", pct:"-0.7%", up:false,
+    contract:"native", category:"PoW",
+    mc:"$850B", fdv:"$905B", supply:"19.6M",
+    vol:"$22.1B", split:"95% / 5%", vmc:"0.03",
+    holders:"—", h7d:"—", top10:"—",
+    about:"Bitcoin je decentralizovaná digitálna mena a store-of-value.",
+    whale:"Large holders +0.4%", flows:"- $110M", hype:"+12%", dev:"Stabilný",
+    tokenomics:{ts:"21M", cs:"19.6M", locked:"—"},
+    audit:{audit:"N/A", admink:"N/A", risk:"Low"}
+  },
+  SOL: {
+    name:"Solana (SOL)", price:"$98.40", pct:"+4.1%", up:true,
+    contract:"native", category:"L1",
+    mc:"$45B", fdv:"$56B", supply:"440M",
+    vol:"$3.8B", split:"55% / 45%", vmc:"0.08",
+    holders:"980k", h7d:"+3.2%", top10:"19%",
+    about:"Solana je high-throughput chain zameraný na lacné transakcie.",
+    whale:"Top wallets +1.1%", flows:"+ $8M", hype:"+28%", dev:"Rastie",
+    tokenomics:{ts:"~560M", cs:"~440M", locked:"12.4%"},
+    audit:{audit:"Áno", admink:"Čiastočne", risk:"Medium"}
+  }
+};
+
+const $ = (id)=>document.getElementById(id);
+let TF="1H", MODE="price";
+
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=> t.style.display="none", 1800);
+}
+
+function setToken(symbol){
+  const t = TOKENS[symbol];
+  if(!t) return;
+
+  $("tokenName").innerText = t.name;
+  $("price").innerText = t.price;
+  $("pct").innerText = t.pct;
+  $("pct").classList.toggle("up", t.up);
+  $("pct").classList.toggle("down", !t.up);
+  $("contract").innerText = "Contract: " + t.contract;
+
+  $("category").innerText = t.category;
+  $("mc").innerText = t.mc;
+  $("fdv").innerText = t.fdv;
+  $("supply").innerText = t.supply;
+
+  $("vol").innerText = t.vol;
+  $("split").innerText = t.split;
+  $("vmc").innerText = t.vmc;
+
+  $("holders").innerText = t.holders;
+  $("h7d").innerText = t.h7d;
+  $("top10").innerText = t.top10;
+
+  $("about").innerText = t.about;
+
+  $("whale").innerText = t.whale;
+  $("flows").innerText = t.flows;
+  $("hype").innerText = t.hype;
+  $("dev").innerText = t.dev;
+
+  $("ts").innerText = t.tokenomics.ts;
+  $("cs").innerText = t.tokenomics.cs;
+  $("locked").innerText = t.tokenomics.locked;
+
+  $("audit").innerText = t.audit.audit;
+  $("admink").innerText = t.audit.admink;
+  $("risk").innerText = t.audit.risk;
+
+  renderChart();
+  renderTab(document.querySelector("#tabs button.active")?.dataset.tab || "tx");
+  toast(`Načítané: ${symbol}`);
+}
+
+function renderChart(){
+  const modeLabel = MODE==="price" ? "Price" : MODE==="mc" ? "Market Cap" : "Volume";
+  $("chart").innerText = `📈 ${modeLabel} chart – ${TF} (mock)`;
+}
+
+const TAB_CONTENT = {
+  tx: `
+    <div class="card">
+      <p class="cardTitle">Live feed (mock)</p>
+      <p class="sub">12:04 • Swap • 120 units • 0xA1…92F • Tx</p>
+      <p class="sub">12:03 • Transfer • 3,500 units • 0xB7…112 • Tx</p>
+      <p class="sub">12:01 • Deposit (CEX) • 800 units • 0xC3…DD1 • Tx</p>
+    </div>`,
+  news: `
+    <div class="card">
+      <p class="cardTitle">Novinky (mock)</p>
+      <p class="sub">• Update roadmapu • 2h ago</p>
+      <p class="sub">• Partnerstvo oznámené • 1d ago</p>
+      <p class="sub">• Listing na novej burze • 3d ago</p>
+    </div>`,
+  social: `
+    <div class="card">
+      <p class="cardTitle">Sociálne (mock)</p>
+      <p class="sub">• Sentiment: pozitívny • Trend: rastie</p>
+      <p class="sub">• Top téma: “fees” • 4,2k mentions</p>
+    </div>`,
+  analytics: `
+    <div class="card">
+      <p class="cardTitle">Analytika (mock)</p>
+      <p class="sub">• Volatility 30d: 0.62</p>
+      <p class="sub">• Drawdown 90d: -18%</p>
+      <p class="sub">• Correlation BTC: 0.71</p>
+    </div>`,
+  compare: `
+    <div class="card">
+      <p class="cardTitle">Porovnať (mock)</p>
+      <p class="sub">• Zadaj druhý token do search: BTC / SOL.</p>
+      <p class="sub">• Neskôr: side-by-side porovnanie.</p>
+    </div>`
+};
+
+function renderTab(tab){
+  $("panel").innerHTML = TAB_CONTENT[tab] || "";
+}
+
+$("search").addEventListener("keyup", (e)=>{
+  const v = e.target.value.trim().toUpperCase();
+  if(TOKENS[v]) setToken(v);
+});
+
+document.querySelectorAll("#tfSeg button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("#tfSeg button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    TF = btn.dataset.tf;
+    renderChart();
+    toast(`Timeframe: ${TF}`);
+  });
+});
+
+document.querySelectorAll("#modeSeg button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("#modeSeg button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    MODE = btn.dataset.mode;
+    renderChart();
+    toast(`Mode: ${MODE.toUpperCase()}`);
+  });
+});
+
+document.querySelectorAll("#tabs button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("#tabs button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    renderTab(btn.dataset.tab);
+  });
+});
+
+// Click actions
+$("addWatch").addEventListener("click", ()=> toast("Pridané do Watchlist (demo)"));
+$("setAlert").addEventListener("click", ()=> toast("Alert nastavený (demo)"));
+
+// Insight clicks
+document.querySelectorAll(".insight").forEach(i=>{
+  i.addEventListener("click", ()=> toast(`Detail insight: ${i.dataset.ins} (demo)`));
+});
+
+// Sidebar links
+document.querySelectorAll(".linkBtn").forEach(l=>{
+  l.addEventListener("click", ()=> toast(`Open link: ${l.dataset.link} (demo)`));
+});
+
+// Mobile bottom nav demo
+document.querySelectorAll(".mNavBtn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".mNavBtn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    toast(`Navigate: ${btn.dataset.go} (demo)`);
+  });
+});
+
+// init
+setToken("ETH");
+</script>
+</body>
+</html>
